@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishGuard</title>
+  <style>
+    /* ── Design: dark terminal / security tool aesthetic ── */
+    :root {
+      --bg:        #0d1117;
+      --surface:   #161b22;
+      --border:    #30363d;
+      --accent:    #00ff9f;
+      --danger:    #ff4757;
+      --warn:      #ffa502;
+      --text:      #c9d1d9;
+      --muted:     #8b949e;
+      --radius:    6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 360px;
+      min-height: 200px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 13px;
+      padding: 16px;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .logo {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 18px;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+    .logo span { color: var(--muted); font-size: 11px; display: block; letter-spacing: 0; }
+
+    /* ── API Key Section ── */
+    .api-section { margin-bottom: 14px; }
+    .api-section label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .api-row { display: flex; gap: 6px; }
+
+    input[type="password"], input[type="text"] {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      padding: 7px 10px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus { border-color: var(--accent); }
+
+    button {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      padding: 7px 12px;
+      cursor: pointer;
+      font-family: 'Exo 2', sans-serif;
+      font-size: 12px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Scan Button ── */
+    #scanBtn {
+      width: 100%;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      transition: background 0.2s, color 0.2s;
+    }
+    #scanBtn:hover { background: var(--accent); color: var(--bg); }
+    #scanBtn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--border);
+    }
+
+    /* ── Status / Progress ── */
+    #status {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 18px;
+      margin-bottom: 12px;
+    }
+    #status.error { color: var(--danger); }
+    #status.ok    { color: var(--accent); }
+
+    /* ── Summary Box ── */
+    #summary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+    .summary-row .val { font-family: 'Courier New', Courier, monospace; }
+    .summary-row .val.danger { color: var(--danger); }
+    .summary-row .val.safe   { color: var(--accent); }
+
+    /* ── Flagged URLs List ── */
+    #flaggedList { list-style: none; }
+    #flaggedList li {
+      background: var(--surface);
+      border: 1px solid var(--danger);
+      border-radius: var(--radius);
+      padding: 7px 10px;
+      margin-bottom: 6px;
+      font-size: 11px;
+    }
+    #flaggedList li .url {
+      font-family: 'Courier New', Courier, monospace;
+      color: var(--danger);
+      word-break: break-all;
+      display: block;
+      margin-bottom: 3px;
+    }
+    #flaggedList li .stats { color: var(--muted); }
+    #flaggedList li .stats b { color: var(--warn); }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      PhishGuard
+      <span>VirusTotal Link Scanner</span>
+    </div>
+  </div>
+
+  <!-- API Key Input -->
+  <div class="api-section">
+    <label>VirusTotal API Key</label>
+    <div class="api-row">
+      <input type="password" id="apiKeyInput" placeholder="Paste your VT API key here…" />
+      <button id="saveKeyBtn">Save</button>
+    </div>
+  </div>
+
+  <!-- Scan Button -->
+  <button id="scanBtn">⟳ Scan Page Links</button>
+
+  <!-- Status Message -->
+  <div id="status">Enter your API key and click Scan.</div>
+
+  <!-- Summary -->
+  <div id="summary">
+    <div class="summary-row">
+      <span>Links scanned</span>
+      <span class="val" id="totalCount">0</span>
+    </div>
+    <div class="summary-row">
+      <span>Flagged as dangerous</span>
+      <span class="val danger" id="flaggedCount">0</span>
+    </div>
+  </div>
+
+  <!-- Flagged URL List -->
+  <ul id="flaggedList"></ul>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "PhishGuard — VirusTotal Link Scanner",
+  "version": "0.0.1",
+  "description": "Scans links on any page using the VirusTotal API to detect malicious or phishing URLs.",
+
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+
+  "host_permissions": [
+    "https://www.virustotal.com/*"
+  ],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "PhishGuard"
+  }
+}
